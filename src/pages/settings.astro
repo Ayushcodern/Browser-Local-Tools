@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Settings" active="settings" crumbs={[{ label: 'Settings' }]}>
+  <div class="tool-head">
+    <div>
+      <h1>Settings</h1>
+      <p>DEB keeps a few preferences in this browser. Nothing is stored anywhere else.</p>
+    </div>
+  </div>
+  <div class="stack" style="max-width:640px">
+    <div class="panel stack">
+      <h3 style="margin:0">Theme</h3>
+      <div class="tabs" role="group" aria-label="Theme">
+        <button type="button" class="tab" data-theme-set="light">Light</button>
+        <button type="button" class="tab" data-theme-set="dark">Dark</button>
+        <button type="button" class="tab" data-theme-set="system">Follow system</button>
+      </div>
+    </div>
+    <div class="panel stack">
+      <h3 style="margin:0">Saved data</h3>
+      <p class="muted" style="margin:0">Your recent list and favorites live in this browser's local storage.</p>
+      <div class="row">
+        <button type="button" class="btn btn--secondary btn--sm" data-clear="recent">Clear recent</button>
+        <button type="button" class="btn btn--secondary btn--sm" data-clear="favorites">Clear favorites</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-clear="offline">Clear offline cache</button>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { clearRecent, clearFavorites } from '../lib/store.js';
+  import { toast } from '../lib/ui.js';
+
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-set]'));
+  const current = () => localStorage.getItem('deb-theme') || 'system';
+  const mark = () => tabs.forEach((t) => t.classList.toggle('is-active', t.dataset.themeSet === current()));
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      const v = t.dataset.themeSet!;
+      if (v === 'system') localStorage.removeItem('deb-theme');
+      else localStorage.setItem('deb-theme', v);
+      const dark = v === 'dark' || (v === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      mark();
+    }),
+  );
+  mark();
+
+  document.querySelectorAll<HTMLButtonElement>('[data-clear]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      if (b.dataset.clear === 'recent') { clearRecent(); toast('Recent list cleared'); }
+      else if (b.dataset.clear === 'favorites') { clearFavorites(); toast('Favorites cleared'); }
+      else {
+        const keys = 'caches' in window ? await caches.keys() : [];
+        await Promise.all(keys.filter((k) => k.startsWith('deb-')).map((k) => caches.delete(k)));
+        toast('Offline cache cleared. It refills as you use DEB.');
+      }
+    }),
+  );
+</script>

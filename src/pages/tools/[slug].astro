@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import { tools, catById, catUrl } from '../../data/tools.js';
+
+export function getStaticPaths() {
+  return tools.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
+}
+const { tool } = Astro.props;
+const cat = catById[tool.cat];
+---
+<Base title={tool.name} active={cat.id} crumbs={[{ label: cat.title, href: catUrl(cat.id) }, { label: tool.name }]}>
+  <div class="tool-head">
+    <div>
+      <h1>{tool.name}</h1>
+      <p>{tool.desc}. Runs on this computer, nothing is uploaded.</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn--secondary btn--sm" data-fav-btn aria-pressed="false">☆ Save</button>
+      <a class="btn btn--ghost btn--sm" href={catUrl(cat.id)}>All {cat.name}</a>
+    </div>
+  </div>
+  <div id="tool-root" data-slug={tool.slug} aria-live="polite">
+    <div class="panel"><p class="muted" style="margin:0">Loading {tool.name}...</p></div>
+  </div>
+</Base>
+
+<script>
+  import { addRecent, isFavorite, toggleFavorite, takeHandoff } from '../../lib/store.js';
+  import { toast } from '../../lib/ui.js';
+
+  const root = document.getElementById('tool-root')!;
+  const slug = root.dataset.slug!;
+  addRecent(slug);
+
+  // Star button
+  const fav = document.querySelector<HTMLButtonElement>('[data-fav-btn]')!;
+  const paint = () => {
+    const on = isFavorite(slug);
+    fav.textContent = on ? '★ Saved' : '☆ Save';
+    fav.setAttribute('aria-pressed', String(on));
+  };
+  fav.addEventListener('click', () => { toast(toggleFavorite(slug) ? 'Pinned to favorites' : 'Removed from favorites'); paint(); });
+  paint();
+
+  // Each tool is its own module, loaded only on its own page.
+  const modules = import.meta.glob('../../tools/*.js');
+  const loader = modules[`../../tools/${slug}.js`];
+  (async () => {
+    try {
+      if (!loader) throw new Error('Tool module not found');
+      const mod: any = await loader();
+      root.innerHTML = '';
+      const api = mod.mount(root) || {};
+
+      // Ctrl+V anywhere on the page: pasted files (e.g. a screenshot) go to the tool.
+      document.addEventListener('paste', (e) => {
+        const t = e.target as HTMLElement;
+        if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t?.isContentEditable) return;
+        const files = Array.from(e.clipboardData?.files || []);
+        if (files.length && api.acceptFiles) { e.preventDefault(); api.acceptFiles(files); toast(`Pasted ${files.length} file${files.length === 1 ? '' : 's'}`); }
+        else {
+          const text = e.clipboardData?.getData('text') || '';
+          if (text && api.acceptText) { e.preventDefault(); api.acceptText(text); }
+        }
+      });
+      // A file dropped outside the drop zone would make the browser navigate away from DEB.
+      window.addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+      window.addEventListener('drop', (e) => {
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length && api.acceptFiles) api.acceptFiles(files);
+      });
+
+      const handoff = await takeHandoff();
+      if (handoff) {
+        if (handoff.files?.length && api.acceptFiles) api.acceptFiles(handoff.files);
+        else if (handoff.text && api.acceptText) api.acceptText(handoff.text);
+      }
+    } catch (err) {
+      console.error(err);
+      root.innerHTML = '<div class="panel"><p style="margin:0">This tool failed to load. Reload the page to try again.</p></div>';
+    }
+  })();
+</script>

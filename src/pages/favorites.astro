@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import StoredPage from '../components/StoredPage.astro';
+---
+<Base title="Favorites" active="favorites" crumbs={[{ label: 'Favorites' }]}>
+  <div class="tool-head">
+    <div>
+      <h1>Your favorites</h1>
+      <p>Tools you starred. They also appear in the sidebar for one-click access.</p>
+    </div>
+  </div>
+  <StoredPage kind="favorites" empty="No favorites yet. Open a tool and press ☆ Save in its header." />
+</Base>

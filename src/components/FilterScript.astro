@@ -1,0 +1,16 @@
+<script>
+  // Live filter for hub and all-tools pages.
+  const input = document.querySelector<HTMLInputElement>('[data-filter-tools]');
+  const count = document.querySelector('[data-filter-count]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-tool-card]'));
+  input?.addEventListener('input', () => {
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const c of cards) {
+      const hit = words.every((w) => (c.dataset.hay || '').includes(w));
+      c.hidden = !hit;
+      if (hit) shown++;
+    }
+    if (count) count.textContent = `${shown} tool${shown === 1 ? '' : 's'}`;
+  });
+</script>

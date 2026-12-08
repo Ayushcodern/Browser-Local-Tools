@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import FilterScript from '../components/FilterScript.astro';
+import { categories, toolsIn } from '../data/tools.js';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { cat: c.id }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const list = toolsIn(cat.id);
+const featured = list.slice(0, 3);
+---
+<Base title={cat.title} active={cat.id} crumbs={[{ label: cat.title }]}>
+  <div class="tool-head">
+    <div>
+      <h1>{cat.title}</h1>
+      <p>{cat.blurb} {list.length === 1 ? 'This tool runs' : `All ${list.length} tools run`} in this browser with zero uploads.</p>
+    </div>
+    <div style="min-width:260px;flex:0 1 320px">
+      <input type="search" class="input" data-filter-tools placeholder={`Filter ${list.length} ${cat.name.toLowerCase()} tools...`} aria-label={`Filter ${cat.name} tools`} />
+      <p class="muted" data-filter-count style="margin:6px 0 0">{list.length} {list.length === 1 ? 'tool' : 'tools'}</p>
+    </div>
+  </div>
+  {list.length > 3 && (
+    <section>
+      <h2>Featured {cat.name.toLowerCase()} tools</h2>
+      <ToolGrid list={featured} colorTop />
+    </section>
+  )}
+  <section>
+    <h2>All {list.length} {cat.name.toLowerCase()} {list.length === 1 ? 'tool' : 'tools'}</h2>
+    <ToolGrid list={list} filterable />
+  </section>
+</Base>
+<FilterScript />

@@ -1,0 +1,186 @@
+---
+import Base from '../layouts/Base.astro';
+import { categories, tools, toolsIn, quickActions, toolBySlug, catById, toolUrl, catUrl } from '../data/tools.js';
+const quick = quickActions.map((s) => toolBySlug[s]);
+---
+<Base title="DEB" active="home">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="trust-row">
+        <span class="trust-pill trust-pill--ok"><span class="live-dot" aria-hidden="true"></span> {tools.length} Tools · Just for me</span>
+        <span class="trust-pill">Offline · No Upload · No Account</span>
+      </div>
+      <h1>DEB: <mark class="mark">my personal toolbox</mark> in the browser.</h1>
+      <p class="hero-sub">
+        Merge and split PDFs, shrink photos, strip location data, format JSON and make passwords right here on this computer. Nothing is uploaded anywhere.
+      </p>
+      <div class="row">
+        <a href="/all-tools/" class="btn btn--primary">Browse all {tools.length} tools</a>
+        <a href="/favorites/" class="btn btn--secondary">My favorites →</a>
+        <a href="/recent/" class="btn btn--ghost">Recently used</a>
+      </div>
+    </div>
+
+    <div class="universal" id="universal-drop">
+      <div class="universal-icon" aria-hidden="true">↑</div>
+      <h2>Drop anything or paste text</h2>
+      <p class="muted">DEB checks the file type here and shows the tools that fit.</p>
+      <div class="type-chips" aria-label="Supported formats">
+        <span>Image</span><span>PDF</span><span>JSON</span><span>ZIP</span><span>Text</span><span>Any file</span>
+      </div>
+      <div class="row row--center">
+        <button type="button" class="btn btn--primary" data-pick-any>Choose file</button>
+        <button type="button" class="btn btn--secondary" data-paste-any>Paste <span class="kbd">Ctrl V</span></button>
+        <button type="button" class="btn btn--ghost" data-open-search>Search <span class="kbd">Ctrl K</span></button>
+      </div>
+      <p class="drop-foot"><span class="live-dot" aria-hidden="true"></span> 0 bytes uploaded · runs on this device</p>
+      <input type="file" class="sr-only" id="universal-input" multiple />
+      <div class="detected" id="universal-results" hidden></div>
+    </div>
+  </section>
+
+  <section class="quick-section" aria-label="Quick actions">
+    <div class="section-head">
+      <h2>Quick actions</h2>
+      <span class="muted">One click · Works offline</span>
+    </div>
+    <div class="quick-strip">
+      {quick.map((t) => (
+        <a class="quick-pill" href={toolUrl(t.slug)}>
+          <span class="cat-dot" style={`background:${catById[t.cat].color}`}></span>
+          <span>{t.name}</span>
+        </a>
+      ))}
+      <a class="quick-pill quick-pill--accent" href="/all-tools/">
+        <span class="cat-dot" style="background:#2563eb"></span>
+        <span>All tools →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="memory-grid" aria-label="My local workspace">
+    <div class="memory-card">
+      <div class="memory-head">
+        <h3>Recently used</h3>
+        <a href="/recent/" class="muted">All →</a>
+      </div>
+      <div data-stored="recent">
+        <p class="muted">Tools you open appear here automatically. This list stays in this browser.</p>
+      </div>
+    </div>
+    <div class="memory-card">
+      <div class="memory-head">
+        <h3>Your favorites</h3>
+        <a href="/favorites/" class="muted">Manage →</a>
+      </div>
+      <div data-stored="favorites">
+        <p class="muted">Star any tool from its header bar to pin it here and in the sidebar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Browse all {categories.length} categories ({tools.length} tools)</h2>
+      <a href="/all-tools/" class="muted">View full A-Z list →</a>
+    </div>
+    <div class="cat-grid">
+      {categories.map((c) => (
+        <a class="cat-card" href={catUrl(c.id)} style={`--cat-color:${c.color}`}>
+          <div>
+            <div class="cat-card-top">
+              <h3>{c.title}</h3>
+              <span class="cat-meta">{toolsIn(c.id).length} {toolsIn(c.id).length === 1 ? 'tool' : 'tools'}</span>
+            </div>
+            <p>{c.blurb}</p>
+          </div>
+          <span class="muted">Open {c.name} hub →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { tools, catById, toolUrl, toolBySlug } from '../data/tools.js';
+  import { getRecent, getFavorites, setHandoff } from '../lib/store.js';
+  import { esc, formatBytes, toast } from '../lib/ui.js';
+
+  // ---- Recent & favorites pills ----
+  const pill = (t) => `<a class="quick-pill" href="${toolUrl(t.slug)}"><span class="cat-dot" style="background:${catById[t.cat].color}"></span><span>${esc(t.name)}</span></a>`;
+  function renderStored() {
+    for (const host of document.querySelectorAll('[data-stored]')) {
+      const list = (host.dataset.stored === 'recent' ? getRecent() : getFavorites()).map((s) => toolBySlug[s]).filter(Boolean).slice(0, 6);
+      if (!host.dataset.empty) host.dataset.empty = host.innerHTML;
+      host.innerHTML = list.length ? `<div class="stored-list">${list.map(pill).join('')}</div>` : host.dataset.empty;
+    }
+  }
+  renderStored();
+  window.addEventListener('deb:store', renderStored);
+
+  // ---- Universal drop: detect type locally and suggest tools ----
+  const box = document.getElementById('universal-drop');
+  const input = document.getElementById('universal-input');
+  const out = document.getElementById('universal-results');
+
+  function kindOf(file) {
+    const n = file.name.toLowerCase();
+    if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|avif)$/.test(n)) return 'image';
+    if (file.type === 'application/pdf' || n.endsWith('.pdf')) return 'pdf';
+    if (n.endsWith('.zip') || file.type.includes('zip')) return 'zip';
+    if (n.endsWith('.json') || file.type === 'application/json') return 'json';
+    if (file.type.startsWith('text/') || /\.(txt|md|csv|log|xml|html?|css|js|ts)$/.test(n)) return 'text';
+    return 'any';
+  }
+  function textKind(text) {
+    const s = text.trim();
+    if ((s.startsWith('{') || s.startsWith('[')) && s.length > 1) { try { JSON.parse(s); return 'json'; } catch {} }
+    return 'text';
+  }
+  const label = { image: 'image', pdf: 'PDF', zip: 'ZIP archive', json: 'JSON', text: 'text', any: 'file' };
+
+  function suggest(kind, payload, summary) {
+    let matches = tools.filter((t) => t.accepts.includes(kind));
+    if (kind === 'json') matches = [...matches, ...tools.filter((t) => t.accepts.includes('text'))];
+    if (!matches.length) matches = tools.filter((t) => t.accepts.includes('any'));
+    out.hidden = false;
+    out.innerHTML = `
+      <p class="detected-head">Detected ${esc(label[kind])}: ${esc(summary)}. Open it in:</p>
+      <div class="detected-grid">${matches.map((t) => `<button type="button" class="quick-pill" data-go="${t.slug}"><span class="cat-dot" style="background:${catById[t.cat].color}"></span><span>${esc(t.name)}</span></button>`).join('')}</div>`;
+    out.querySelectorAll('[data-go]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        try { await setHandoff(payload); } catch { toast('Could not pass the file along. Open the tool and add it there.', 'err'); }
+        location.href = toolUrl(b.dataset.go);
+      }),
+    );
+  }
+  function handleFiles(list) {
+    const files = Array.from(list || []);
+    if (!files.length) return;
+    const kinds = new Set(files.map(kindOf));
+    const kind = kinds.size === 1 ? [...kinds][0] : 'any';
+    const total = files.reduce((n, f) => n + f.size, 0);
+    const summary = files.length === 1 ? `${files[0].name} (${formatBytes(total)})` : `${files.length} files (${formatBytes(total)})`;
+    suggest(kind, { files }, summary);
+  }
+  function handleText(text) {
+    if (!text || !text.trim()) { toast('The clipboard has no text', 'err'); return; }
+    suggest(textKind(text), { text }, `${text.length.toLocaleString()} characters`);
+  }
+
+  document.querySelector('[data-pick-any]').addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { handleFiles(input.files); input.value = ''; });
+  document.querySelector('[data-paste-any]').addEventListener('click', async () => {
+    try { handleText(await navigator.clipboard.readText()); }
+    catch { toast('Press Ctrl+V on this page to paste instead', 'err'); }
+  });
+  box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('is-dragover'); });
+  box.addEventListener('dragleave', () => box.classList.remove('is-dragover'));
+  box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('is-dragover'); handleFiles(e.dataTransfer.files); });
+  document.addEventListener('paste', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    const files = Array.from(e.clipboardData?.files || []);
+    if (files.length) handleFiles(files);
+    else handleText(e.clipboardData?.getData('text') || '');
+  });
+</script>

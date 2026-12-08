@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import StoredPage from '../components/StoredPage.astro';
+---
+<Base title="Recent" active="recent" crumbs={[{ label: 'Recent' }]}>
+  <div class="tool-head">
+    <div>
+      <h1>Recently used</h1>
+      <p>The last tools you opened, newest first. This list is saved in this browser only.</p>
+    </div>
+  </div>
+  <StoredPage kind="recent" empty="You haven't opened any tools yet." />
+</Base>

@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import FilterScript from '../components/FilterScript.astro';
+import { tools } from '../data/tools.js';
+const list = [...tools].sort((a, b) => a.name.localeCompare(b.name));
+---
+<Base title="All tools" active="all" crumbs={[{ label: 'All tools' }]}>
+  <div class="tool-head">
+    <div>
+      <h1>All tools</h1>
+      <p>Every DEB tool from A to Z. All of them run on this computer.</p>
+    </div>
+    <div style="min-width:260px;flex:0 1 320px">
+      <input type="search" class="input" data-filter-tools placeholder={`Filter ${list.length} tools...`} aria-label="Filter tools" />
+      <p class="muted" data-filter-count style="margin:6px 0 0">{list.length} tools</p>
+    </div>
+  </div>
+  <ToolGrid list={list} filterable colorTop />
+</Base>
+<FilterScript />

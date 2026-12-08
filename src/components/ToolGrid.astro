@@ -1,0 +1,19 @@
+---
+import { catById, toolUrl } from '../data/tools.js';
+interface Props { list: any[]; filterable?: boolean; colorTop?: boolean }
+const { list, filterable = false, colorTop = false } = Astro.props;
+---
+<div class="tool-grid">
+  {list.map((t) => (
+    <a
+      class="tool-card"
+      href={toolUrl(t.slug)}
+      style={colorTop ? `border-top:3px solid ${catById[t.cat].color}` : undefined}
+      data-tool-card={filterable ? '' : undefined}
+      data-hay={filterable ? `${t.name} ${t.slug} ${t.desc} ${t.keys} ${catById[t.cat].name}`.toLowerCase() : undefined}
+    >
+      <h3>{t.name}</h3>
+      <p>{t.desc}</p>
+    </a>
+  ))}
+</div>

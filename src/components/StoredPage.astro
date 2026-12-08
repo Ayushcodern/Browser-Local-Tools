@@ -1,0 +1,33 @@
+---
+// Client-rendered list of recent or favorite tools.
+interface Props { kind: 'recent' | 'favorites'; empty: string }
+const { kind, empty } = Astro.props;
+---
+<div data-stored-page={kind} data-empty={empty}></div>
+<div class="row" style="margin-top:18px">
+  <button type="button" class="btn btn--ghost btn--sm" data-clear-stored hidden>Clear this list</button>
+</div>
+
+<script>
+  import { catById, toolUrl, toolBySlug } from '../data/tools.js';
+  import { getRecent, getFavorites, clearRecent, clearFavorites } from '../lib/store.js';
+  import { esc } from '../lib/ui.js';
+
+  const host = document.querySelector<HTMLElement>('[data-stored-page]')!;
+  const clearBtn = document.querySelector<HTMLButtonElement>('[data-clear-stored]')!;
+  const isRecent = host.dataset.storedPage === 'recent';
+
+  function render() {
+    const list = (isRecent ? getRecent() : getFavorites()).map((s) => toolBySlug[s]).filter(Boolean);
+    clearBtn.hidden = list.length === 0;
+    host.innerHTML = list.length
+      ? `<div class="tool-grid">${list.map((t) => `
+          <a class="tool-card" href="${toolUrl(t.slug)}" style="border-top:3px solid ${catById[t.cat].color}">
+            <h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
+          </a>`).join('')}</div>`
+      : `<div class="panel"><p class="muted" style="margin:0">${esc(host.dataset.empty || '')}</p></div>`;
+  }
+  clearBtn.addEventListener('click', () => (isRecent ? clearRecent() : clearFavorites()));
+  render();
+  window.addEventListener('deb:store', render);
+</script>
