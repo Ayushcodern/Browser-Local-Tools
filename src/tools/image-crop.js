@@ -69,7 +69,7 @@ export function mount(root) {
     ctx.rect(0, 0, canvas.width, canvas.height);
     ctx.rect(r.x * scale, r.y * scale, r.w * scale, r.h * scale);
     ctx.fill('evenodd');
-    ctx.strokeStyle = '#fde047';
+    ctx.strokeStyle = '#2dd4bf';
     ctx.lineWidth = 2;
     ctx.strokeRect(r.x * scale, r.y * scale, r.w * scale, r.h * scale);
   }

@@ -77,7 +77,7 @@ export function dropzone({ accept = '', multiple = false, title, sub, onFiles })
       <div class="dropzone-icon" aria-hidden="true">↑</div>
       <p class="dropzone-title">${esc(title || (multiple ? 'Drop files here' : 'Drop a file here'))}</p>
       <p class="dropzone-sub">${esc(sub || 'or click to choose from this computer')}</p>
-      <p class="dropzone-note">0 bytes uploaded · processed on this device</p>
+      <p class="dropzone-note">Stays on this computer</p>
       <input type="file" class="sr-only" ${accept ? `accept="${esc(accept)}"` : ''} ${multiple ? 'multiple' : ''}>
     </div>`);
   const input = el.querySelector('input');

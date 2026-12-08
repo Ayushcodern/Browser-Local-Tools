@@ -40,7 +40,7 @@ export function mount(root) {
             <label class="field">Size (px)<input class="input" type="number" min="128" max="2048" step="32" value="512" data-size /></label>
           </div>
           <div class="grid-2">
-            <label class="field">Foreground<input class="input" type="color" value="#111318" data-fg style="height:42px;padding:4px" /></label>
+            <label class="field">Foreground<input class="input" type="color" value="#0f172a" data-fg style="height:42px;padding:4px" /></label>
             <label class="field">Background<input class="input" type="color" value="#ffffff" data-bg style="height:42px;padding:4px" /></label>
           </div>
         </div>

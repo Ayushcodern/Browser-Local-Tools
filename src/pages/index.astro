@@ -8,7 +8,7 @@ const quick = quickActions.map((s) => toolBySlug[s]);
     <div class="hero-left">
       <div class="trust-row">
         <span class="trust-pill trust-pill--ok"><span class="live-dot" aria-hidden="true"></span> {tools.length} Tools · Just for me</span>
-        <span class="trust-pill">Offline · No Upload · No Account</span>
+        <span class="trust-pill">Offline · Private · Free</span>
       </div>
       <h1>DEB: <mark class="mark">my personal toolbox</mark> in the browser.</h1>
       <p class="hero-sub">
@@ -23,8 +23,8 @@ const quick = quickActions.map((s) => toolBySlug[s]);
 
     <div class="universal" id="universal-drop">
       <div class="universal-icon" aria-hidden="true">↑</div>
-      <h2>Drop anything or paste text</h2>
-      <p class="muted">DEB checks the file type here and shows the tools that fit.</p>
+      <h2>Start with a file</h2>
+      <p class="muted">Drop it here, or paste text. DEB suggests the tools that fit.</p>
       <div class="type-chips" aria-label="Supported formats">
         <span>Image</span><span>PDF</span><span>JSON</span><span>ZIP</span><span>Text</span><span>Any file</span>
       </div>
@@ -33,7 +33,7 @@ const quick = quickActions.map((s) => toolBySlug[s]);
         <button type="button" class="btn btn--secondary" data-paste-any>Paste <span class="kbd">Ctrl V</span></button>
         <button type="button" class="btn btn--ghost" data-open-search>Search <span class="kbd">Ctrl K</span></button>
       </div>
-      <p class="drop-foot"><span class="live-dot" aria-hidden="true"></span> 0 bytes uploaded · runs on this device</p>
+      <p class="drop-foot"><span class="live-dot" aria-hidden="true"></span> Stays on this computer</p>
       <input type="file" class="sr-only" id="universal-input" multiple />
       <div class="detected" id="universal-results" hidden></div>
     </div>
@@ -41,7 +41,7 @@ const quick = quickActions.map((s) => toolBySlug[s]);
 
   <section class="quick-section" aria-label="Quick actions">
     <div class="section-head">
-      <h2>Quick actions</h2>
+      <h2>Jump right in</h2>
       <span class="muted">One click · Works offline</span>
     </div>
     <div class="quick-strip">
@@ -65,7 +65,7 @@ const quick = quickActions.map((s) => toolBySlug[s]);
         <a href="/recent/" class="muted">All →</a>
       </div>
       <div data-stored="recent">
-        <p class="muted">Tools you open appear here automatically. This list stays in this browser.</p>
+        <p class="muted">The tools you open show up here.</p>
       </div>
     </div>
     <div class="memory-card">
@@ -74,15 +74,15 @@ const quick = quickActions.map((s) => toolBySlug[s]);
         <a href="/favorites/" class="muted">Manage →</a>
       </div>
       <div data-stored="favorites">
-        <p class="muted">Star any tool from its header bar to pin it here and in the sidebar.</p>
+        <p class="muted">Press ☆ Save on any tool to keep it here and in the sidebar.</p>
       </div>
     </div>
   </section>
 
   <section>
     <div class="section-head">
-      <h2>Browse all {categories.length} categories ({tools.length} tools)</h2>
-      <a href="/all-tools/" class="muted">View full A-Z list →</a>
+      <h2>Categories</h2>
+      <a href="/all-tools/" class="muted">See every tool →</a>
     </div>
     <div class="cat-grid">
       {categories.map((c) => (
@@ -94,7 +94,7 @@ const quick = quickActions.map((s) => toolBySlug[s]);
             </div>
             <p>{c.blurb}</p>
           </div>
-          <span class="muted">Open {c.name} hub →</span>
+          <span class="muted">Open {c.name} →</span>
         </a>
       ))}
     </div>

@@ -78,7 +78,7 @@ export function mount(root) {
     const sw = $(panel, '[data-swatch]');
     sw.style.background = hex;
     const white = contrast(rgb, { r: 255, g: 255, b: 255 }), black = contrast(rgb, { r: 0, g: 0, b: 0 });
-    sw.style.color = white >= black ? '#fff' : '#111318';
+    sw.style.color = white >= black ? '#fff' : '#0f172a';
     const grade = (r) => (r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA large text' : 'Fails');
     $(panel, '[data-contrast]').innerHTML = `
       <div class="stat"><span>Contrast with white text</span><strong>${white.toFixed(2)} : 1 · ${grade(white)}</strong></div>
