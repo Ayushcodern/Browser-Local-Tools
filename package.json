@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-vendor.mjs",
+    "prebuild": "node scripts/copy-vendor.mjs",
     "dev": "astro dev",
     "build": "astro build && node scripts/precache.mjs",
     "preview": "astro preview",
@@ -11,9 +13,14 @@
     "test": "node --test tests/"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/hin": "^1.0.0",
     "astro": "^7.4.14",
     "jszip": "^3.10.2",
     "pdf-lib": "^1.17.1",
-    "qrcode": "^1.5.4"
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^7.0.0"
   }
 }

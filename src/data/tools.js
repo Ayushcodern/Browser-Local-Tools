@@ -13,6 +13,8 @@ export const categories = [
 ];
 
 export const tools = [
+  { slug: 'pdf-editor', name: 'PDF Editor', cat: 'pdf', desc: 'Edit text, add text, images, shapes and signatures', keys: 'edit pdf text change word image picture sign signature whiteout annotate draw highlight fill', accepts: ['pdf'] },
+  { slug: 'ocr', name: 'OCR: Image & PDF to Text', cat: 'text', desc: 'Read text from photos, screenshots and scanned PDFs', keys: 'ocr scan scanned recognise recognize extract text image to text photo screenshot searchable pdf hindi', accepts: ['image', 'pdf'] },
   { slug: 'pdf-merge', name: 'Merge PDF', cat: 'pdf', desc: 'Combine several PDFs in the order you choose', keys: 'combine join append', accepts: ['pdf'] },
   { slug: 'pdf-split', name: 'Split PDF', cat: 'pdf', desc: 'Split by page ranges or into single pages', keys: 'separate extract pages range burst', accepts: ['pdf'] },
   { slug: 'pdf-compress', name: 'Compress PDF', cat: 'pdf', desc: 'Shrink PDFs by compressing the photos and scans inside', keys: 'reduce shrink smaller optimize', accepts: ['pdf'] },
@@ -64,7 +66,7 @@ export const tools = [
 ];
 
 export const quickActions = [
-  'pdf-merge', 'pdf-compress', 'pdf-rotate', 'image-compress', 'image-resize', 'image-crop',
+  'pdf-editor', 'ocr', 'pdf-merge', 'pdf-compress', 'pdf-rotate', 'image-compress', 'image-resize', 'image-crop',
   'json-formatter', 'jwt-decoder', 'password-generator', 'qr-generator', 'word-counter',
   'exif-remove', 'zip-tool', 'csv-json',
 ];

@@ -364,3 +364,40 @@ label.file-row:has(input:checked) { border-color: var(--accent); background: var
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- PDF editor ---------- */
+.ed-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-panel); position: sticky; top: calc(var(--topbar-h) + 8px); z-index: 30; }
+.ed-tools, .ed-props, .ed-right { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ed-tool { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink-2); font: inherit; font-size: 0.8rem; font-weight: 500; cursor: pointer; }
+.ed-tool:hover { background: var(--surface-2); color: var(--ink); }
+.ed-tool.is-active { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); font-weight: 600; }
+.ed-sm { width: auto; padding: 5px 8px; font-size: 0.8rem; }
+.ed-tog { min-width: 30px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; font-size: 0.85rem; }
+.ed-tog.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.ed-col { display: inline-flex; width: 30px; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; flex-shrink: 0; }
+.ed-col input { width: 46px; height: 46px; margin: -8px; border: 0; padding: 0; cursor: pointer; }
+.ed-sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+.ed-scroll { margin-top: 10px; height: calc(100vh - var(--topbar-h) - 230px); min-height: 440px; overflow: auto; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 24px 40px; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.ed-page { position: relative; flex-shrink: 0; background: #fff; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2); }
+.ed-page canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ed-objs, .ed-tl { position: absolute; inset: 0; }
+.ed-tl { pointer-events: none; }
+.ed-tl span { position: absolute; border-radius: 2px; }
+.ed-editmode .ed-tl span { outline: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
+.ed-tl span.is-hover { background: color-mix(in srgb, var(--accent) 16%, transparent); outline: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.ed-text::after { content: '\200b'; }
+.ed-pno { position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%); font-size: 0.72rem; color: var(--ink-3); white-space: nowrap; }
+.ed-draw .ed-objs { cursor: crosshair; }
+.ed-mode-text .ed-objs { cursor: text; }
+.ed-obj { position: absolute; }
+.ed-obj.is-sel { outline: 1.5px dashed var(--accent); outline-offset: 2px; }
+.ed-mode-select .ed-obj { cursor: move; }
+.ed-text { white-space: pre; line-height: 1.2; min-width: 6px; min-height: 1em; outline: none; }
+.ed-text[contenteditable='plaintext-only'], .ed-text[contenteditable='true'] { cursor: text; background: rgba(13, 148, 136, 0.08); box-shadow: 0 0 0 1px rgba(13, 148, 136, 0.5); }
+.ed-text:empty::before { content: 'Type here'; color: #9aa4b2; }
+.ed-cover { position: absolute; pointer-events: none; }
+.ed-h { position: absolute; right: -7px; bottom: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; cursor: nwse-resize; display: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.ed-obj.is-sel .ed-h { display: block; }
+.ed-obj img { width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+.ed-obj svg { display: block; overflow: visible; pointer-events: none; }
+.ed-sigpad { width: 100%; height: 210px; background: #fff; border: 1px dashed var(--border-strong); border-radius: 12px; touch-action: none; cursor: crosshair; display: block; }
